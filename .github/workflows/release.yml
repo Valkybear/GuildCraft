@@ -1,0 +1,69 @@
+# .github/workflows/release.yml
+#
+# GitHub Actions workflow for GuildCraft
+#
+# WHAT THIS DOES:
+#   Every time you push a version tag (e.g. "1.0.0" or "v1.2.3"), this workflow:
+#     1. Checks out your code
+#     2. Runs the BigWigs packager (the standard WoW addon packaging tool)
+#     3. The packager fetches all Ace3 libraries defined in pkgmeta.yaml
+#     4. Uploads the finished .zip to CurseForge and GitHub Releases automatically
+#
+# HOW TO TRIGGER A RELEASE:
+#   git tag 1.0.0
+#   git push origin 1.0.0
+#
+# REQUIRED SECRETS (set these in your GitHub repo → Settings → Secrets → Actions):
+#   CF_API_KEY   — Your CurseForge API token (get it from https://authors.curseforge.com/account/api-tokens)
+#
+# REQUIRED: Your .toc file must contain:
+#   ## X-Curse-Project-ID: <your project ID>  (found in the sidebar of your CurseForge project page)
+
+name: Release
+
+on:
+  push:
+    tags:
+      # Trigger on version tags: 1.0.0, v1.0.0, 1.2.3-beta, etc.
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'   # e.g. 1.0.0-alpha, 1.0.0-beta
+
+  # Allow manually triggering a release from the GitHub Actions UI
+  # Useful for testing or re-releasing without creating a new tag
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. 1.0.0)'
+        required: true
+
+jobs:
+  release:
+    name: Package & Upload to CurseForge
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # Fetch full history so the packager can build a proper changelog
+          # from your commit messages and tags
+          fetch-depth: 0
+
+      # Step 2: Run the BigWigs WoW Addon Packager
+      # This is the community-standard packaging tool used by thousands of addons.
+      # It reads pkgmeta.yaml, fetches externals (your Ace3 libs), strips
+      # developer-only code, and creates the final .zip file.
+      - name: Package addon
+        uses: BigWigsMods/packager@v2
+        env:
+          # Your CurseForge API token — stored as a GitHub Secret for security.
+          # Never put your actual API key directly in this file!
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+
+          # Optional: also upload to WoWInterface (a second addon hosting site)
+          # WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+
+          # Optional: also upload to GitHub Releases as a .zip asset
+          # GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}  # built-in, no setup needed

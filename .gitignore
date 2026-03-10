@@ -1,0 +1,21 @@
+# .gitignore for GuildCraft
+#
+# The Libs/ folder is populated automatically by the CurseForge packager
+# using the externals defined in pkgmeta.yaml.
+# Do NOT commit it — the packager fetches fresh copies at build time.
+
+Libs/
+
+# If you test locally and fill in the libs manually, this prevents
+# accidentally committing them and bloating the repo.
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+*.swp
+*.swo
+.vscode/
+.idea/

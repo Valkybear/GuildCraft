@@ -1,0 +1,37 @@
+## Interface: 110100
+## Title: GuildCraft
+## Notes: Browse your guild's crafting professions and find who can make what you need.
+## Author: YourName
+
+## Version: @project-version@
+# ^^^ The packager replaces @project-version@ with your git tag automatically (e.g. "1.0.0")
+
+## SavedVariables: GuildCraftDB
+## DefaultState: enabled
+
+## X-Curse-Project-ID: 000000
+# ^^^ IMPORTANT: Replace 000000 with your actual CurseForge Project ID.
+#     Find it in the right-hand sidebar of your CurseForge project page.
+
+## X-WoWI-ID: 00000
+# ^^^ Optional: Your WoWInterface project ID if you also publish there.
+
+# Libraries (load first)
+Libs\LibStub\LibStub.lua
+Libs\AceAddon-3.0\AceAddon-3.0.lua
+Libs\AceEvent-3.0\AceEvent-3.0.lua
+Libs\AceComm-3.0\AceComm-3.0.lua
+Libs\AceSerializer-3.0\AceSerializer-3.0.lua
+
+# Core files (load in order)
+Core\Database.lua
+Core\Scanner.lua
+Core\Messaging.lua
+Core\Search.lua
+
+# UI files
+UI\MainFrame.lua
+UI\Tooltip.lua
+
+# Entry point (load last)
+GuildCraft.lua
